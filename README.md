@@ -4,7 +4,7 @@ A full-stack expense sharing application that allows users to split bills with f
 
 ## 🚀 Live Demo
 
-[View Live Demo](https://expense-sharing-app.vercel.app)
+[View Live Demo](https://expense-sharing-app-omega.vercel.app/)
 
 ## ✨ Features
 
