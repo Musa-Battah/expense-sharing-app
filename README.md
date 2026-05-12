@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💸 Expense Sharing App - SplitWise Clone
 
-## Getting Started
+A full-stack expense sharing application that allows users to split bills with friends, track expenses, and manage group finances. Built with Next.js 16, PostgreSQL, and JWT authentication.
 
-First, run the development server:
+## 🚀 Live Demo
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+[View Live Demo](https://expense-sharing-app.vercel.app)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ Features
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Core Features
+- **User Authentication** - Register, login, logout with JWT tokens
+- **Group Management** - Create expense groups for trips, roommates, or events
+- **Member Management** - Add/remove members by email
+- **Expense Tracking** - Add expenses with automatic equal split
+- **Expense History** - View all expenses in a group
+- **Responsive Design** - Works on desktop, tablet, and mobile
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Technical Features
+- JWT authentication with HTTP-only cookies
+- PostgreSQL database with Neon
+- Shared users table for cross-app compatibility
+- Mobile-responsive navbar
+- Playpen Sans custom font
+- Pure black & white theme
 
-## Learn More
+## 🛠️ Technology Stack
 
-To learn more about Next.js, take a look at the following resources:
+| Category | Technology |
+|----------|------------|
+| **Frontend** | Next.js 16 (App Router) |
+| **Backend** | Next.js API Routes |
+| **Authentication** | JWT, bcryptjs, HTTP-only cookies |
+| **Database** | PostgreSQL (Neon) |
+| **Styling** | Custom CSS (Pure Black & White) |
+| **Font** | Playpen Sans (Google Fonts) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📊 Database Schema
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Shared Tables (with other projects)
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    role VARCHAR(50) DEFAULT 'user',
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-## Deploy on Vercel
+-- Groups
+CREATE TABLE ex_groups (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    created_by INTEGER REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+-- Group Members
+CREATE TABLE ex_group_members (
+    id SERIAL PRIMARY KEY,
+    group_id INTEGER REFERENCES ex_groups(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id),
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(group_id, user_id)
+);
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+-- Expenses
+CREATE TABLE ex_expenses (
+    id SERIAL PRIMARY KEY,
+    group_id INTEGER REFERENCES ex_groups(id) ON DELETE CASCADE,
+    description VARCHAR(255) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    paid_by INTEGER REFERENCES users(id),
+    split_type VARCHAR(50) DEFAULT 'equal',
+    expense_date DATE DEFAULT CURRENT_DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Expense Splits
+CREATE TABLE ex_expense_splits (
+    id SERIAL PRIMARY KEY,
+    expense_id INTEGER REFERENCES ex_expenses(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id),
+    amount DECIMAL(10,2) NOT NULL,
+    status VARCHAR(50) DEFAULT 'pending',
+    UNIQUE(expense_id, user_id)
+);
+
+# Clone the repository
+git clone https://github.com/Musa-Battah/expense-sharing-app.git
+cd expense-sharing-app
+
+# Install dependencies
+npm install
+
+# Create environment file
+cp .env.example .env.local
+
+Create .env.local with your database credentials:
+PGHOST=your_neon_host
+PGPORT=5432
+PGDATABASE=neondb
+PGUSER=your_user
+PGPASSWORD=your_password
+PGSSLMODE=require
+
+JWT_SECRET=your_super_secret_key_change_this
+
